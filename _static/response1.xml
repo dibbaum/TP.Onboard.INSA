@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tp="http://tp.insa">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tp:Response1>
+         <Data red="255" green="0" blue="0"/>
+      </tp:Response1>
+   </soapenv:Body>
+</soapenv:Envelope>

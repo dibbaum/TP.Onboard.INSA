@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:tp="http://tp.insa">
+	<wsdl:types>
+		<xs:schema targetNamespace="http://tp.insa">
+			<xs:element name="Request1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Data" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:attribute name="temperature" type="xs:float" use="required"/>
+								<xs:attribute name="humidity" type="xs:float" use="required"/>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+					<xs:attribute name="id" type="xs:string" use="required"/>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Response1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Data">
+							<xs:complexType>
+								<xs:attribute name="red" type="xs:unsignedByte" use="required"/>
+								<xs:attribute name="green" type="xs:unsignedByte" use="required"/>
+								<xs:attribute name="blue" type="xs:unsignedByte" use="required"/>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:schema>
+	</wsdl:types>
+	<wsdl:message name="SendDataRequest">
+		<wsdl:part name="parameter" element="tp:Request1"/>
+	</wsdl:message>
+	<wsdl:message name="SendDataResponse">
+		<wsdl:part name="parameter" element="tp:Response1"/>
+	</wsdl:message>
+	<wsdl:portType name="SendDataPort">
+		<wsdl:operation name="SendDataOperation">
+			<wsdl:input message="SendDataRequest"/>
+			<wsdl:output message="SendDataResponse"/>
+		</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="SendDataBinding" type="SendDataPort">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<wsdl:operation name="SendDataOperation">
+			<soap:operation soapAction="SendDataAction"/>
+			<wsdl:input>
+				<soap:body use="literal"/>
+			</wsdl:input>
+			<wsdl:output>
+				<soap:body use="literal"/>
+			</wsdl:output>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="SendDataService">
+		<wsdl:port name="SendDataPort" binding="SendDataBinding">
+			<soap:address location="http://192.168.12.100:8080/SendData"/>
+		</wsdl:port>
+	</wsdl:service>
+</wsdl:definitions>

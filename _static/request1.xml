@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tp="http://tp.insa">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tp:Request1 id="16">
+         <Data temperature="30" humidity="35"/>
+      </tp:Request1>
+   </soapenv:Body>
+</soapenv:Envelope>

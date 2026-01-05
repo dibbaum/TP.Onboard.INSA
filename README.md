@@ -26,7 +26,7 @@ Cette carte comporte un SoC ESP32-S3-WROOM-1 N16R8. Les caractéristiques de ce 
 - 36 GPIO
 
 La liste complète des caractéristiques est disponible l'adresse suivante : [ESP32-S3-WROOM-1 Datasheet](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf)
-Le manuel technique de référence est disponible à l'adresse suivante : [ESP32-S3 Technical Reference Manual](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pd)
+Le manuel technique de référence est disponible à l'adresse suivante : [ESP32-S3 Technical Reference Manual](https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf)
 
 La carte possède également :
 - une LED RGB de type [WS2812](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf) reliée au SoC par la broche 48
@@ -105,13 +105,68 @@ Le cinquième et dernier octet (o5) est la somme de contrôle, celle-ci est calc
 
 ## Seconde séance de TP
 
-En utilisant la librairie [TinyXML2](https://deepwiki.com/leethomason/tinyxml2#creating-an-xml-document), écrire le programme permettant de générer le contenu XML tel que décrit en cours.
+Les données issues du capteur doivent être envoyées à un service web de type SOAP.
+Pour cela, une connexion WiFi doit être établie. En utilisant les identifiants WiFi et la configuration IP qui vous a été donnée, la connexion au service peut être établie.
+
+L'envoi des données au service SOAP est réalisé de cette manière.
+Un client HTTP émet une requête de type **POST** avec comme informations d'en-tête:
+
+| Clé          | Valeur                 |
+| ------------ | ---------------------- |
+| Content-Type | text/xml;charset=UTF-8 |
+| SOAPAction   | "SendDataAction"       |
+
+Le contenu de la requête est un XML constitué d'une enveloppe SOAP et dont le corps est le contenu XML vu lors des cours.
 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Requete1 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="1">
-	<Donnees temperature="20.7" humidite="54.3"/>
-</Requete1>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tp="http://tp.insa">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tp:Request1 id="16">
+         <Data temperature="21" humidity="35"/>
+      </tp:Request1>
+   </soapenv:Body>
+</soapenv:Envelope>
 ```
 
-Afin de vérifier la validité du document, celui-ci pourra être transmis via la connexion série (Serial.Println).
+**Les attributs "id", "temperature" et "humidity" doivent être mis à jour avec les données du microcontrôleur.**
+
+Le service SOAP renvoie la réponse suivante:
+
+```xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tp="http://tp.insa">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tp:Response1>
+         <Data red="255" green="0" blue="0"/>
+      </tp:Response1>
+   </soapenv:Body>
+</soapenv:Envelope>
+```
+
+**Les attributs "red", "green" et "blue" permettent de déterminer la couleur qui doit être appliquée à la LED présente sur la carte.**
+
+Le détail du service est disponible par son [fichier de configuration](_static/Service.wsdl).
+
+### Travail demandé
+
+Modifier le programme afin de :
+- [Gérer la connexion WiFi](https://deepbluembedded.com/esp32-static-fixed-ip-address-arduino/)
+- [Afficher et monitorer l'état de la connexion WiFi](https://deepbluembedded.com/esp32-connect-to-wifi-network-arduino/), pour cela les événements ARDUINO_EVENT_WIFI_STA_CONNECTED et ARDUINO_EVENT_WIFI_STA_DISCONNECTED devront être gérés.
+- Préparer le contenu de la requête à envoyer au service SOAP. Pour cela, la librairie [TinyXML2](https://deepwiki.com/leethomason/tinyxml2#creating-an-xml-document) doit être utilisée. Un [exemple de code](https://github.com/leethomason/tinyxml2/blob/master/xmltest.cpp) et la [documentation](https://leethomason.github.io/tinyxml2/) sont disponibles. La chaine de caractère correspondant au DOM créé est générée de la manière suivante.
+
+```cpp
+XMLDocument doc; //ou un pointeur
+//....
+XMLPrinter printer;
+doc.print(&printer);
+const char* xml = printer.CStr();
+```
+
+## Troisième séance de TP
+
+### Travail demandé
+Modifier le programme afin de :
+- Envoyer la requête au service SOAP en utilisant cet [exemple de requête POST](https://randomnerdtutorials.com/esp32-http-get-post-arduino/#http-post).
+- Décoder la réponse SOAP reçue en utilisant la librairie TinyXML2.
+- Allumer la LED en fonction des valeurs contenues dans la réponse.
