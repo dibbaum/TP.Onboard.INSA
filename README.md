@@ -6,8 +6,8 @@ L'objectif de ce TP est de réaliser un capteur de température et d'humidité c
 
 L'objectif des séances est le suivant :
 - Séance 1: Mesure de la température et de l'humidité et affichage de ces valeurs sur l'écran OLED.
-- Séance 2: Création et décodage des données XML pour l'envoi et la réception des données.
-- Séance 3: Connexion au réseau WIFI et envoi des données sur le service SOAP.
+- Séance 2: Création et décodage des données XML pour l'envoi et la réception des données. Connexion au réseau WIFI et envoi des données sur le service SOAP.
+- Séance 3: Création et décodage des données JSON pour la publication et la souscription depuis un client MQTT.
 
 ## Présentation du matériel
 
@@ -32,8 +32,8 @@ La carte possède également :
 - une LED RGB de type [WS2812](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf) reliée au SoC par la broche 48
 - un bouton RET ou RESET
 - un bouton relié à la broche 0
-- un connecteur USB-C (à gauche) relié à l'UART
-- un connecteur USB-C (à droite) relié au port de débogage.
+- un connecteur USB-C (à droite) relié à l'UART
+- un connecteur USB-C (à gauche) relié au port de débogage.
 
 Cette carte fille est connectée à une carte mère possédant les composants suivants:
 - un bouton RST ou RESET
@@ -50,7 +50,7 @@ Les drivers pour le matériel sont les mêmes que ceux utilisés pour les TP de 
 Un projet déjà configuré est disponible à travers le dépôt Git suivant: [https://github.com/dibbaum/TP.Onboard.INSA.git](https://github.com/dibbaum/TP.Onboard.INSA.git).
 
 1. Cloner le dépôt git
-2. Relier la carte via le câble USB sur le port USB-C de **gauche
+2. Relier la carte via le câble USB sur le port USB-C de **droite**
 3. Compiler et transférer le programme
 4. Vérifier son fonctionnement
 
@@ -99,9 +99,11 @@ Le cinquième et dernier octet (o5) est la somme de contrôle, celle-ci est calc
 
 Écrire le programme permettant :
 - De lire la température et l'humidité depuis le capteur. Pour cela, il sera possible de lire d'observer les données par scrutation en comptant le nombre de cycles pendant lequel le signal est à l'état haut et en déduire s’il s'agit d'un bit 0 ou 1.
-- En utilisant l'API des [timers](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/timer.html), utiliser un timer et une interruption pour lire le capteur toutes les 5 secondes.
-- D'afficher les données sur l'écran OLED utilisant l'API [Adafruit GFX Library](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-gfx-graphics-library.pdf)
+- D'afficher les données sur l'écran OLED en utilisant l'API [Adafruit GFX Library](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-gfx-graphics-library.pdf)
 - En utilisant l'API [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel), allumer la LED en fonction de la température mesurée. La LED est bleue lorsque la température est inférieure ou égale à 18°C, rouge lorsque la température est supérieure ou égale à 25°C et verte dans les autres cas.
+- [Gérer la connexion WiFi](https://deepbluembedded.com/esp32-static-fixed-ip-address-arduino/)
+- [Afficher et monitorer l'état de la connexion WiFi](https://deepbluembedded.com/esp32-connect-to-wifi-network-arduino/), pour cela, les événements ARDUINO_EVENT_WIFI_STA_CONNECTED et ARDUINO_EVENT_WIFI_STA_DISCONNECTED devront être gérés.
+- Commiter dans Git toutes les modifications afin de servir de base pour les deux prochaines séances.
 
 ## Seconde séance de TP
 
@@ -122,9 +124,9 @@ Le contenu de la requête est un XML constitué d'une enveloppe SOAP et dont le 
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tp="http://tp.insa">
    <soapenv:Header/>
    <soapenv:Body>
-      <tp:Request1 id="16">
+      <tp:Request id="16">
          <Data temperature="21" humidity="35"/>
-      </tp:Request1>
+      </tp:Request>
    </soapenv:Body>
 </soapenv:Envelope>
 ```
@@ -137,9 +139,9 @@ Le service SOAP renvoie la réponse suivante:
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tp="http://tp.insa">
    <soapenv:Header/>
    <soapenv:Body>
-      <tp:Response1>
+      <tp:Response>
          <Data red="255" green="0" blue="0"/>
-      </tp:Response1>
+      </tp:Response>
    </soapenv:Body>
 </soapenv:Envelope>
 ```
@@ -150,9 +152,7 @@ Le détail du service est disponible par son [fichier de configuration](_static/
 
 ### Travail demandé
 
-Modifier le programme afin de :
-- [Gérer la connexion WiFi](https://deepbluembedded.com/esp32-static-fixed-ip-address-arduino/)
-- [Afficher et monitorer l'état de la connexion WiFi](https://deepbluembedded.com/esp32-connect-to-wifi-network-arduino/), pour cela les événements ARDUINO_EVENT_WIFI_STA_CONNECTED et ARDUINO_EVENT_WIFI_STA_DISCONNECTED devront être gérés.
+Dans Git, créer une nouvelle branche nommée **SOAP** et modifier le programme afin de :
 - Préparer le contenu de la requête à envoyer au service SOAP. Pour cela, la librairie [TinyXML2](https://deepwiki.com/leethomason/tinyxml2#creating-an-xml-document) doit être utilisée. Un [exemple de code](https://github.com/leethomason/tinyxml2/blob/master/xmltest.cpp) et la [documentation](https://leethomason.github.io/tinyxml2/) sont disponibles. La chaine de caractère correspondant au DOM créé est générée de la manière suivante.
 
 ```cpp
@@ -163,10 +163,51 @@ doc.print(&printer);
 const char* xml = printer.CStr();
 ```
 
-## Troisième séance de TP
-
-### Travail demandé
-Modifier le programme afin de :
 - Envoyer la requête au service SOAP en utilisant cet [exemple de requête POST](https://randomnerdtutorials.com/esp32-http-get-post-arduino/#http-post).
 - Décoder la réponse SOAP reçue en utilisant la librairie TinyXML2.
 - Allumer la LED en fonction des valeurs contenues dans la réponse.
+- Ne pas oublier de commit toutes les modifications dans Git.
+
+
+## Troisième séance de TP
+
+### Travail demandé
+
+Les données issues du capteur doivent être envoyées à un broker MQTT.
+
+L'envoi des données est réalisé par la publication d'un message **JSON** sous le topic **/measure**.
+
+```json
+{
+	"id": 16,
+	"data": {
+		"temperature": 21.0,
+		"humidity": 35.0
+	}
+}
+```
+
+**Les valeurs "id", "temperature" et "humidity" doivent être mises à jour avec les données du microcontrôleur.**
+
+Le client MQTT doit s'abonner au topic **/led**, les messages de ce topic sont de la forme:
+
+```json
+{
+	"id": 16,
+	"color": {
+		"red": 255,
+		"green": 255,
+      "blue": 255
+	}
+}
+```
+
+**Les valeurs "id", "red", "green" et "blue" permettent de déterminer la couleur qui doit être appliquée à la LED présente sur la carte.**
+
+### Travail demandé
+
+Dans Git créer une nouvelle branche **MQTT** à partir du commit de la première séance. Puis, modifier le programme de façon à :
+- [Créer le contenu du message JSON.](https://arduinojson.org/v7/tutorial/serialization/)
+- [Publier le message en utilisant le client MQTT.](https://github.com/256dpi/arduino-mqtt/blob/master/examples/ESP32DevelopmentBoard/ESP32DevelopmentBoard.ino)
+- [Décoder les messages reçus depuis le topic **led** et commander la led en conséquence.](https://arduinojson.org/v7/tutorial/deserialization/)
+- Ne pas oublier de commit toutes les modifications dans Git.
